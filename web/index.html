@@ -206,6 +206,15 @@
       </select>
     </div>
 
+    <div class="campo">
+      <label for="criterio">Critério de custo</label>
+
+      <select id="criterio">
+        <option value="distancia">Menor distância (sobre o relevo)</option>
+        <option value="esforco">Menor esforço (penaliza subidas)</option>
+      </select>
+    </div>
+
     <button
       type="button"
       id="calcularTrajetoria"
@@ -259,6 +268,16 @@
       <div class="resultadoItem">
         <span>Nós expandidos</span>
         <strong id="nosExpandidos">—</strong>
+      </div>
+
+      <div class="resultadoItem">
+        <span>Subida / descida</span>
+        <strong id="ganhoPerda">—</strong>
+      </div>
+
+      <div class="resultadoItem">
+        <span>Tempo de busca</span>
+        <strong id="tempoBusca">—</strong>
       </div>
 
     </div>

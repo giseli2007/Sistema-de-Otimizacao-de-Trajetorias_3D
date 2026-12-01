@@ -237,6 +237,21 @@ class TerrariumTerrain(BaseTerrain):
 
         return x, y
 
+    def coordenadas_geograficas(
+        self,
+        x: float,
+        y: float,
+    ) -> tuple[float, float]:
+        """Inverso de coordenadas_metricas: converte (x, y) em metros para (lon, lat)."""
+
+        lon = self.origem_lon + math.degrees(
+            x / (self.RAIO_TERRA * math.cos(math.radians(self.origem_lat)))
+        )
+
+        lat = self.origem_lat + math.degrees(y / self.RAIO_TERRA)
+
+        return lon, lat
+
     def declividade(self, lon: float, lat: float) -> float:
         """Calcula a declividade aproximada por diferenças finitas de 10 metros."""
 

@@ -294,6 +294,11 @@ input[type="range"] {
   gap: 15px;
 }
 
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
 .instrucao {
   margin: 0;
 
