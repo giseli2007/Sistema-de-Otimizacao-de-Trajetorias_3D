@@ -5,9 +5,9 @@ Custo de percorrer um segmento: distância, declividade, superfície, consumo.
 Status: implementado.
 """
 
+import math
 from dataclasses import dataclass
 
-from calclib.diff import declividade_entre_pontos
 from calclib.grid import Grid2D
 from calclib.vec import distancia
 from model.vehicle import Vehicle
@@ -30,6 +30,68 @@ class PesosOtimizacao:
     peso_superficie: float = 1.0
     peso_cubagem: float = 0.0
     cota_projeto: float | None = None
+
+
+def criar_funcao_custo(
+    veiculo: Vehicle,
+    pesos: PesosOtimizacao | None = None,
+    fator_superficie: float = 1.0,
+):
+    """Devolve f(dist_plano, dz) -> custo de deslocamento de um segmento.
+
+    É a ÚNICA definição da fórmula de custo (declividade + consumo): tanto o
+    `custo_segmento` quanto o grafo do planejador usam esta função, então os dois
+    sempre concordam. Os parâmetros são extraídos uma vez (closure) porque a função
+    é chamada milhões de vezes durante a busca.
+
+    Args:
+        dist_plano: distância planimétrica (x, y) do segmento, em metros (> 0).
+        dz: variação de altitude (z_destino - z_origem), em metros. dz > 0 é subida.
+    """
+    if pesos is None:
+        pesos = PesosOtimizacao()
+
+    base = (
+        veiculo.consumo_base
+        * pesos.peso_distancia
+        * max(0.1, fator_superficie * pesos.peso_superficie)
+    )
+    k_subida = veiculo.fator_subida * pesos.peso_declividade
+    k_descida = 0.5 * pesos.peso_declividade
+
+    def custo(dist_plano: float, dz: float) -> float:
+        dist_3d = math.sqrt(dist_plano * dist_plano + dz * dz)
+        if dist_plano <= 0.0:
+            return dist_3d * base
+        inc = dz / dist_plano
+        if inc >= 0.0:
+            fator_rampa = 1.0 + k_subida * inc
+        else:
+            fator_rampa = 1.0 - min(0.5, k_descida * -inc)
+        return dist_3d * base * fator_rampa
+
+    return custo
+
+
+def custo_unitario_minimo(
+    veiculo: Vehicle,
+    pesos: PesosOtimizacao | None = None,
+    fator_superficie: float = 1.0,
+) -> float:
+    """Menor custo possível por metro 3D percorrido (limite inferior para a heurística do A*).
+
+    O fator de rampa nunca é menor que 0.5 (descida íngreme) quando há peso de
+    declividade, e nunca é menor que 1.0 quando não há. Logo
+    custo(aresta) >= custo_unitario_minimo * comprimento_3D(aresta).
+    """
+    if pesos is None:
+        pesos = PesosOtimizacao()
+    base = (
+        veiculo.consumo_base
+        * pesos.peso_distancia
+        * max(0.1, fator_superficie * pesos.peso_superficie)
+    )
+    return base * (0.5 if pesos.peso_declividade > 0.0 else 1.0)
 
 
 def custo_segmento(
@@ -64,27 +126,11 @@ def custo_segmento(
     if dist_3d == 0.0:
         return 0.0
 
-    # 2. Efeito da declividade (subida vs descida)
-    # usar_modulo=False: subida > 0, descida < 0
-    inc = declividade_entre_pontos(p1, p2, unidade="razao", usar_modulo=False)
-
-    if inc >= 0.0:
-        # Subida: consumo aumenta proporcionalmente à rampa e ao fator_subida do veículo
-        fator_rampa = 1.0 + (veiculo.fator_subida * inc * pesos.peso_declividade)
-    else:
-        # Descida: leve economia de energia, mas travada em no mínimo 0.5 para evitar
-        # ciclos negativos ou custos próximos de zero no Dijkstra/A*
-        economia = min(0.5, 0.5 * abs(inc) * pesos.peso_declividade)
-        fator_rampa = 1.0 - economia
-
-    # 3. Custo base de deslocamento + superfície (mapa base/vias)
-    mult_superficie = max(0.1, fator_superficie * pesos.peso_superficie)
-    custo_deslocamento = (
-        dist_3d
-        * veiculo.consumo_base
-        * pesos.peso_distancia
-        * fator_rampa
-        * mult_superficie
+    # 2 e 3. Declividade (subida/descida) + consumo base + superfície:
+    # fórmula única em criar_funcao_custo (a mesma usada pelo grafo do planejador).
+    dist_plano = distancia((x1, y1), (x2, y2))
+    custo_deslocamento = criar_funcao_custo(veiculo, pesos, fator_superficie)(
+        dist_plano, z2 - z1
     )
 
     # 4. Custo de cubagem (terraplanagem na célula de destino, se ativado)
