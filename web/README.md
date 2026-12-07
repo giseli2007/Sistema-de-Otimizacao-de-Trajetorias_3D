@@ -17,11 +17,16 @@ Tudo roda no navegador e o relevo vem de tiles públicos: nenhum dado é baixado
 | Comportamento do 3D automático          | js/terrain.js                    |
 | Seleção e recorte de área               | js/area.js                       |
 | Novo botão/slider                       | index.html + js/controls.js      |
+| Cor/espessura da linha da trajetória    | js/trajetoria.js (garantirCamadaLinha) |
 | Faixa de altitude/zoom                  | js/hud.js                        |
 | Aparência                               | css/style.css                    |
 
+## Planejamento de trajetória
+js/trajetoria.js (seleção dos pontos, desenho da linha e resultados) usa js/api.js (`POST /api/planejar`).
+Precisa do servidor Python rodando (`py servidor/servir.py`), não funciona só abrindo o HTML.
+
 ## Módulos ainda vazios (esqueleto)
-js/api.js (chamadas ao backend), js/trajetoria.js (rota 3D), js/gpx.js (GPX), js/vias.js (classificação de vias).
+js/gpx.js (GPX), js/vias.js (classificação de vias).
 
 ## Carregamento e névoa
 - `js/config.js` → `CARGA`: fade dos tiles, renovação de tiles vencidos, cópias do mundo.
