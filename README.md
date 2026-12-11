@@ -12,7 +12,6 @@ Universidade Federal de Rondônia (UNIR) · Projeto de Cálculo III
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![MapLibre](https://img.shields.io/badge/MapLibre%20GL%20JS-5.16.0-396CB2?style=for-the-badge)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=for-the-badge)
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange?style=for-the-badge)
 
 </div>
 
